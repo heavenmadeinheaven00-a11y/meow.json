@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SITE CLONE</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111;
+    --border: #222;
+    --accent: #e8ff47;
+    --accent2: #ff4747;
+    --text: #f0f0f0;
+    --muted: #555;
+    --code-bg: #0d1117;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+  }
+
+  .scanlines {
+    position: fixed; inset: 0; pointer-events: none; z-index: 100;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 2px,
+      rgba(0,0,0,0.07) 2px,
+      rgba(0,0,0,0.07) 4px
+    );
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(36px, 8vw, 72px);
+    letter-spacing: -2px;
+    line-height: 1;
+    color: var(--accent);
+    text-shadow: 4px 4px 0px var(--accent2);
+    animation: flicker 6s infinite;
+  }
+
+  @keyframes flicker {
+    0%, 95%, 100% { opacity: 1; }
+    96% { opacity: 0.7; }
+    97% { opacity: 1; }
+    98% { opacity: 0.5; }
+    99% { opacity: 1; }
+  }
+
+  .tagline {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 32px;
+    width: 100%;
+    max-width: 680px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 0;
+    margin-bottom: 16px;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-right: none;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    padding: 12px 16px;
+    outline: none;
+    transition: border-color 0.2s;
+    border-radius: 2px 0 0 2px;
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--accent);
+  }
+
+  input[type="text"]::placeholder {
+    color: var(--muted);
+  }
+
+  button.fetch-btn {
+    background: var(--accent);
+    color: #000;
+    border: 1px solid var(--accent);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 1px;
+    padding: 12px 24px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.15s;
+    border-radius: 0 2px 2px 0;
+    white-space: nowrap;
+  }
+
+  button.fetch-btn:hover { background: #fff; border-color: #fff; }
+  button.fetch-btn:active { transform: scale(0.97); }
+  button.fetch-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .proxy-note {
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 20px;
+    padding: 10px 12px;
+    background: rgba(255,255,255,0.03);
+    border-left: 2px solid var(--accent2);
+  }
+
+  .proxy-note a { color: var(--accent); text-decoration: none; }
+  .proxy-note a:hover { text-decoration: underline; }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    min-height: 20px;
+  }
+
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .dot.loading { background: var(--accent); animation: pulse 1s infinite; }
+  .dot.success { background: #4eff91; }
+  .dot.error { background: var(--accent2); }
+
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  .output-section { display: none; }
+  .output-section.visible { display: block; }
+
+  .tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tab {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: -1px;
+  }
+
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .preview-frame {
+    width: 100%;
+    height: 480px;
+    border: 1px solid var(--border);
+    border-top: none;
+    background: #fff;
+  }
+
+  .code-area {
+    position: relative;
+    border: 1px solid var(--border);
+    border-top: none;
+  }
+
+  pre {
+    background: var(--code-bg);
+    color: #c9d1d9;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    line-height: 1.7;
+    padding: 20px;
+    overflow: auto;
+    max-height: 480px;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  .action-bar {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: none;
+    flex-wrap: wrap;
+  }
+
+  .action-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border-radius: 2px;
+  }
+
+  .action-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .action-btn.primary { border-color: var(--accent); color: var(--accent); }
+  .action-btn.primary:hover { background: var(--accent); color: #000; }
+
+  .stats-row {
+    display: flex;
+    gap: 24px;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-top: none;
+    font-size: 10px;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+
+  .stat span { color: var(--accent); font-weight: 700; }
+
+  .notice {
+    margin-top: 24px;
+    font-size: 10px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.8;
+    max-width: 600px;
+  }
+
+  .notice strong { color: var(--text); }
+
+  .copied-toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--accent);
+    color: #000;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 10px 20px;
+    border-radius: 2px;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  .copied-toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<div class="scanlines"></div>
+
+<header>
+  <div class="logo">SITE_CLONE</div>
+  <div class="tagline">HTML Source Extractor & Previewer</div>
+</header>
+
+<div class="card">
+  <div class="proxy-note">
+    ⚠ Browsers block direct cross-origin fetches. This tool routes through
+    <strong>allorigins.win</strong> — a free public CORS proxy — to fetch HTML.
+    For production use, set up your own proxy. Some sites may still block requests.
+    <br>Alternatively, paste HTML directly in the <strong>Paste HTML</strong> tab below.
+  </div>
+
+  <div class="input-row">
+    <input type="text" id="urlInput" placeholder="https://example.com" />
+    <button class="fetch-btn" id="fetchBtn" onclick="fetchSite()">FETCH</button>
+  </div>
+
+  <div class="status-bar">
+    <div class="dot" id="statusDot"></div>
+    <span id="statusText">Enter a URL and hit FETCH</span>
+  </div>
+
+  <!-- Paste tab always visible -->
+  <div style="margin-bottom:0">
+    <div class="tabs">
+      <button class="tab active" data-tab="paste">Paste HTML</button>
+    </div>
+    <div class="tab-content active" id="tab-paste">
+      <textarea id="pasteArea" placeholder="Paste raw HTML here and click PREVIEW PASTED..." style="
+        width:100%; height:160px; background:var(--code-bg); color:#c9d1d9;
+        border:1px solid var(--border); border-top:none; font-family:'Space Mono',monospace;
+        font-size:11px; padding:16px; resize:vertical; outline:none; line-height:1.7;
+      "></textarea>
+      <div class="action-bar">
+        <button class="action-btn primary" onclick="previewPasted()">PREVIEW PASTED</button>
+        <button class="action-btn" onclick="downloadPasted()">DOWNLOAD AS .HTML</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="output-section" id="outputSection">
+    <div class="tabs" style="margin-top:24px">
+      <button class="tab active" data-tab="preview" onclick="switchTab('preview')">Preview</button>
+      <button class="tab" data-tab="source" onclick="switchTab('source')">Source</button>
+    </div>
+
+    <div class="tab-content active" id="tab-preview">
+      <iframe id="previewFrame" class="preview-frame" sandbox="allow-scripts allow-same-origin" title="Preview"></iframe>
+    </div>
+
+    <div class="tab-content" id="tab-source">
+      <div class="code-area">
+        <pre id="sourceCode"></pre>
+      </div>
+    </div>
+
+    <div class="stats-row" id="statsRow"></div>
+
+    <div class="action-bar">
+      <button class="action-btn primary" onclick="downloadHTML()">↓ DOWNLOAD .HTML</button>
+      <button class="action-btn" onclick="copyHTML()">COPY SOURCE</button>
+      <button class="action-btn" onclick="openBlob()">OPEN IN NEW TAB</button>
+      <button class="action-btn" onclick="clearAll()">CLEAR</button>
+    </div>
+  </div>
+</div>
+
+<div class="notice">
+  <strong>What this does:</strong> Fetches the raw HTML of any public URL, lets you preview it,
+  copy or download the source. Images and styles may not load fully due to CORS policies.
+  This is a frontend-only tool — nothing is stored or sent anywhere except the proxy.
+</div>
+
+<div class="copied-toast" id="toast">COPIED!</div>
+
+<script>
+let currentHTML = '';
+
+function setStatus(type, msg) {
+  const dot = document.getElementById('statusDot');
+  const text = document.getElementById('statusText');
+  dot.className = 'dot ' + type;
+  text.textContent = msg;
+}
+
+async function fetchSite() {
+  const url = document.getElementById('urlInput').value.trim();
+  if (!url) { setStatus('error', 'Please enter a URL'); return; }
+
+  let targetUrl = url;
+  if (!/^https?:\/\//i.test(targetUrl)) targetUrl = 'https://' + targetUrl;
+
+  const btn = document.getElementById('fetchBtn');
+  btn.disabled = true;
+  setStatus('loading', 'Fetching via CORS proxy...');
+
+  try {
+    const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`;
+    const res = await fetch(proxyUrl);
+    if (!res.ok) throw new Error(`Proxy responded with ${res.status}`);
+    const data = await res.json();
+    if (!data.contents) throw new Error('No content returned');
+    
+    currentHTML = data.contents;
+    renderOutput(currentHTML, targetUrl);
+    setStatus('success', `Fetched successfully — ${formatBytes(currentHTML.length)}`);
+  } catch (err) {
+    setStatus('error', 'Failed: ' + err.message + ' — try pasting HTML directly');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function renderOutput(html, baseUrl) {
+  const section = document.getElementById('outputSection');
+  section.classList.add('visible');
+
+  // Inject base tag to help relative resources load
+  let processedHTML = html;
+  if (baseUrl && !html.includes('<base ')) {
+    processedHTML = html.replace(/<head([^>]*)>/i, `<head$1><base href="${baseUrl}">`);
+  }
+
+  const frame = document.getElementById('previewFrame');
+  frame.srcdoc = processedHTML;
+
+  document.getElementById('sourceCode').textContent = html;
+
+  // Stats
+  const lines = html.split('\n').length;
+  const imgCount = (html.match(/<img/gi) || []).length;
+  const linkCount = (html.match(/<a /gi) || []).length;
+  const scriptCount = (html.match(/<script/gi) || []).length;
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat">SIZE <span>${formatBytes(html.length)}</span></div>
+    <div class="stat">LINES <span>${lines.toLocaleString()}</span></div>
+    <div class="stat">IMAGES <span>${imgCount}</span></div>
+    <div class="stat">LINKS <span>${linkCount}</span></div>
+    <div class="stat">SCRIPTS <span>${scriptCount}</span></div>
+  `;
+
+  switchTab('preview');
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab[data-tab]').forEach(t => {
+    t.classList.toggle('active', t.dataset.tab === name);
+  });
+  document.querySelectorAll('#tab-preview, #tab-source').forEach(c => {
+    c.classList.toggle('active', c.id === 'tab-' + name);
+  });
+}
+
+function downloadHTML() {
+  if (!currentHTML) return;
+  triggerDownload(currentHTML, getFilename());
+}
+
+function downloadPasted() {
+  const html = document.getElementById('pasteArea').value;
+  if (!html.trim()) { alert('Paste some HTML first!'); return; }
+  triggerDownload(html, 'pasted-site.html');
+}
+
+function previewPasted() {
+  const html = document.getElementById('pasteArea').value;
+  if (!html.trim()) { alert('Paste some HTML first!'); return; }
+  currentHTML = html;
+  renderOutput(html, '');
+  setStatus('success', `Loaded pasted HTML — ${formatBytes(html.length)}`);
+}
+
+function triggerDownload(content, filename) {
+  const blob = new Blob([content], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+function copyHTML() {
+  if (!currentHTML) return;
+  navigator.clipboard.writeText(currentHTML).then(() => showToast('COPIED!'));
+}
+
+function openBlob() {
+  if (!currentHTML) return;
+  const blob = new Blob([currentHTML], { type: 'text/html' });
+  window.open(URL.createObjectURL(blob), '_blank');
+}
+
+function clearAll() {
+  currentHTML = '';
+  document.getElementById('outputSection').classList.remove('visible');
+  document.getElementById('urlInput').value = '';
+  document.getElementById('pasteArea').value = '';
+  setStatus('', 'Enter a URL and hit FETCH');
+}
+
+function getFilename() {
+  try {
+    const url = document.getElementById('urlInput').value.trim();
+    const host = new URL(url).hostname.replace(/^www\./, '');
+    return host + '-clone.html';
+  } catch { return 'cloned-site.html'; }
+}
+
+function formatBytes(n) {
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+  return (n / 1048576).toFixed(1) + ' MB';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// Allow Enter key in input
+document.getElementById('urlInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') fetchSite();
+});
+</script>
+</body>
+</html>
